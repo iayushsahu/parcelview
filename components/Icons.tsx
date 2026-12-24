@@ -1,5 +1,12 @@
 import type { SVGProps } from "react";
 const paths: Record<string, React.ReactNode> = {
+  search: (
+    <>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m16 16 5 5" />
+    </>
+  ),
+  close: <path d="m6 6 12 12M18 6 6 18" />,
   grid: (
     <>
       <rect x="3" y="3" width="7" height="7" rx="1.5" />
