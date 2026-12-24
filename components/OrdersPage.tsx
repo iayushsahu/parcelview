@@ -50,11 +50,11 @@ export function Kpis({ orders }: { orders: Order[] }) {
       <details className="-mt-2 mb-[17px] text-xs text-muted [&_summary]:w-fit [&_summary]:cursor-pointer [&_p]:mt-[5px] [&_p]:max-w-[850px]">
         <summary>How these metrics are calculated</summary>
         <p>
-          Income is delivered quantity × sell price. Cost includes buy price ×
-          quantity for delivered and returned orders, plus recorded fees for
-          finalized orders. Cancelled orders include recorded fees only. Profit
-          is income minus cost. Rates use delivered, customer return, RTO and
-          cancelled orders as the finalized total.
+          Income, cost and profit use the values supplied by the sheet when
+          available. Otherwise, income is sell price × quantity except for
+          customer returns, cost is buy price × quantity plus recorded fees,
+          and profit is income minus cost. Rates use delivered, customer return,
+          RTO and cancelled orders as the finalized total.
         </p>
       </details>
     </>
@@ -63,18 +63,20 @@ export function Kpis({ orders }: { orders: Order[] }) {
 export function Ledger({ orders, size }: { orders: Order[]; size: number }) {
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<"desc" | "asc">("desc");
+  const [search, setSearch] = useState("");
+  const query = search.trim().toLowerCase();
   const sorted = useMemo(
     () =>
-      [...orders].sort(
+      orders.filter((o) => o.orderId.toLowerCase().includes(query)).sort(
         (a, b) =>
           (sort === "desc" ? -1 : 1) * a.orderDate.localeCompare(b.orderDate),
       ),
-    [orders, sort],
+    [orders, sort, query],
   );
-  const safe = Math.min(page, Math.max(1, Math.ceil(orders.length / size)));
+  const safe = Math.min(page, Math.max(1, Math.ceil(sorted.length / size)));
   useEffect(() => {
     setPage(1);
-  }, [orders, sort]);
+  }, [orders, sort, query]);
   return (
     <section className={panel}>
       <div className="flex items-center justify-between gap-3 px-[21px] pt-5 pb-[15px] [&_p]:mt-1 [&_p]:text-[13px] max-md:px-4 max-md:pt-4 flex-wrap">
@@ -84,7 +86,7 @@ export function Ledger({ orders, size }: { orders: Order[]; size: number }) {
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="inline-flex items-center bg-[#eaf0ed] px-[9px] py-[5px] text-[11px] font-bold text-[#52675e]">
-            {orders.length} orders
+            {sorted.length} orders
           </span>
           <button
             type="button"
@@ -103,6 +105,24 @@ export function Ledger({ orders, size }: { orders: Order[]; size: number }) {
           >
             <Icon name={sort === "desc" ? "sortDesc" : "sortAsc"} size={18} />
           </button>
+        </div>
+      </div>
+      <div className="px-[21px] pb-4 max-md:px-4">
+        <div className="flex w-full items-center gap-2 rounded-lg border border-line bg-white px-3 text-muted sm:max-w-xs">
+          <Icon name="search" size={18} />
+          <input
+            type="search"
+            aria-label="Search by order ID"
+            placeholder="Search by order ID"
+            className="min-w-0 flex-1 bg-transparent py-2 text-sm text-ink outline-none [&::-webkit-search-cancel-button]:appearance-none"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          {search && (
+            <button type="button" aria-label="Clear order ID search" onClick={() => setSearch("")}>
+              <Icon name="close" size={16} />
+            </button>
+          )}
         </div>
       </div>
       <div
@@ -149,14 +169,14 @@ export function Ledger({ orders, size }: { orders: Order[]; size: number }) {
           </tbody>
         </table>
       </div>
-      {!orders.length && (
+      {!sorted.length && (
         <div className="p-7 text-center text-sm text-muted">
-          No orders match this date range and filters.
+          {query ? "No orders match this order ID." : "No orders match this date range and filters."}
         </div>
       )}
       <Pagination
         page={safe}
-        total={orders.length}
+        total={sorted.length}
         size={size}
         onChange={setPage}
       />
