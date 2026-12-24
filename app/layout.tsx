@@ -8,7 +8,11 @@ export const metadata = { title: 'Parcelview | Order workspace', description: 'O
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body><ClerkProvider><OrdersProvider>{children}</OrdersProvider></ClerkProvider></body>
+      <body>
+        <ClerkProvider appearance={{ elements: { footerAction: { display: "none" } } }}>
+          <OrdersProvider>{children}</OrdersProvider>
+        </ClerkProvider>
+      </body>
     </html>
   );
 }
