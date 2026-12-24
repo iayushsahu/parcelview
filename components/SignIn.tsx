@@ -20,7 +20,7 @@ export function SignIn() {
             Manage uploads, track deliveries and explore your order performance
             in one focused workspace.
           </p>
-          <SignInButton mode="modal" forceRedirectUrl="/dashboard">
+          <SignInButton mode="modal" withSignUp={false} forceRedirectUrl="/dashboard">
             <button className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-transparent px-[17px] py-[11px] text-sm font-[650] whitespace-nowrap transition active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 bg-teal text-white shadow-[0_3px_8px_#137e7220] hover:bg-teal-dark mt-[34px] gap-5 rounded-xl px-[22px] py-4 text-base">
               Sign in to workspace <Icon name="arrow" size={19} />
             </button>
