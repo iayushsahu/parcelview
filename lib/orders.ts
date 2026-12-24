@@ -10,16 +10,26 @@ export const FIELDS = [
   ['marketplaceFees', 'Marketplace fees', 'number'], ['returnCharges', 'Return charges', 'number']
 ] as const;
 export type Field = typeof FIELDS[number][0];
-export type Order = Record<Field, string>;
+export type OrderAmounts = { income: number; cost: number; profit: number };
+export type Order = Record<Field, string> & { reportedAmounts?: Partial<OrderAmounts> };
 export type Draft = Order & { uid: number; sku: string; duplicate?: boolean };
 export const BATCH_SIZE = 50;
 const aliases: Partial<Record<Field, string[]>> = {
   orderDate: ['orderdate', 'date'], orderId: ['suborderno', 'orderid', 'orderno'],
   state: ['customerstate', 'state'], productName: ['skuid', 'sku', 'productname', 'product'],
   status: ['status', 'reasonforcreditentry'], qty: ['quantity', 'qty'],
-  sellPrice: ['supplierdiscountedprice', 'sellprice']
+  buyPrice: ['buypriceunit', 'buyprice'],
+  sellPrice: ['supplierdiscountedprice', 'sellpriceunit', 'sellprice'],
+  returnCharges: ['returnothercharges', 'returncharges', 'othercharges']
 };
 const normalize = (v: unknown) => String(v ?? '').toLowerCase().replace(/[^a-z]/g, '');
+function optionalAmount(value: unknown): number | undefined {
+  if (value === null || value === undefined || String(value).trim() === '') return undefined;
+  const text = String(value).replace(/,/g, '').replace(/[^0-9.-]/g, '');
+  if (!text || !/^-?\d+(\.\d+)?$/.test(text)) return undefined;
+  const amount = Number(text);
+  return Number.isFinite(amount) ? amount : undefined;
+}
 export function dateValue(value: unknown): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   if (typeof value === 'number') {
@@ -37,7 +47,7 @@ export function dateValue(value: unknown): string {
   }
   return '';
 }
-export function toOrder(row: Record<string, unknown>): Order {
+export function toOrder(row: Record<string, unknown>, includeReportedAmounts = false): Order {
   const entries = Object.entries(row).map(([k,v]) => [normalize(k),v] as const);
   const result = {} as Order;
   for (const [field,,type] of FIELDS) {
@@ -45,6 +55,16 @@ export function toOrder(row: Record<string, unknown>): Order {
     const found = keys.map(k => entries.find(([name]) => name === k || (field === 'sellPrice' && name.startsWith(k)))).find(Boolean);
     const v = found?.[1] ?? '';
     result[field] = field === 'orderDate' ? dateValue(v) : type === 'number' ? String(v).replace(/[^0-9.-]/g, '') : String(v).trim();
+  }
+  if (includeReportedAmounts) {
+    const reportedAmounts: Partial<OrderAmounts> = {};
+    const amountKeys = { income: ['income'], cost: ['totalcost', 'cost'], profit: ['profit'] };
+    for (const key of ['income', 'cost', 'profit'] as const) {
+      const entry = amountKeys[key].map(name => entries.find(([heading]) => heading === name)).find(Boolean);
+      const value = optionalAmount(entry?.[1]);
+      if (value !== undefined) reportedAmounts[key] = value;
+    }
+    if (Object.keys(reportedAmounts).length) result.reportedAmounts = reportedAmounts;
   }
   return result;
 }
