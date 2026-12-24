@@ -61,7 +61,7 @@ function OrdersCache({ children }: { children: ReactNode }) {
         setOrders(
           rows
             .filter((r) => r && typeof r === "object")
-            .map((r) => toOrder(r as Record<string, unknown>)),
+            .map((r) => toOrder(r as Record<string, unknown>, true)),
         );
         phase.current = "ready";
       } catch (e) {
