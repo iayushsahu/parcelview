@@ -1,18 +1,17 @@
-import { statusKey, type Order } from './orders';
+import { statusKey, type Order, type OrderAmounts } from './orders';
 
 const FINAL = new Set(['DELIVERED', 'CUSTOMER_RETURN', 'RETURN_TO_ORIGIN', 'CANCELLED']);
 export function isFinalized(order: Order) { return FINAL.has(statusKey(order.status)); }
 const number = (value: string) => Number.isFinite(Number(value)) ? Number(value) : 0;
 
-export function amounts(order: Order) {
+export function amounts(order: Order): OrderAmounts {
   const status = statusKey(order.status);
-  if (!isFinalized(order)) return { income: 0, cost: 0, profit: 0 };
   const qty = number(order.qty);
-  const income = status === 'DELIVERED' ? number(order.sellPrice) * qty : 0;
-  const stockCost = status === 'CANCELLED' ? 0 : number(order.buyPrice) * qty;
-  const cost = stockCost + number(order.packaging) + number(order.shipping)
+  const income = order.reportedAmounts?.income ?? (status === 'CUSTOMER_RETURN' ? 0 : number(order.sellPrice) * qty);
+  const stockCost = number(order.buyPrice) * qty;
+  const cost = order.reportedAmounts?.cost ?? stockCost + number(order.packaging) + number(order.shipping)
     + number(order.marketplaceFees) + number(order.returnCharges);
-  return { income, cost, profit: income - cost };
+  return { income, cost, profit: order.reportedAmounts?.profit ?? income - cost };
 }
 export function summarize(orders: Order[]) {
   let income = 0, cost = 0, pending = 0, finalized = 0, delivered = 0, customerReturn = 0, rto = 0;
