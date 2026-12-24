@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: Inter, "Segoe UI", Arial, sans-serif;
+  --color-ink: #172d31;
+  --color-muted: #687a7c;
+  --color-teal: #137e72;
+  --color-teal-dark: #0d6259;
+  --color-line: #dce6e2;
+  --color-canvas: #f3f6f4;
+  --color-soft: #e8f3ef;
+}
+
+@layer base {
+  html {
+    @apply bg-canvas font-sans text-[15px] text-ink;
+  }
+  body {
+    @apply min-w-[320px] m-0;
+  }
+  h1 {
+    @apply text-[clamp(32px,3.1vw,46px)] leading-[1.12] font-[650] tracking-[-.045em];
+  }
+  h2 {
+    @apply text-xl leading-[1.25] font-[650] tracking-[-.045em];
+  }
+  p {
+    @apply leading-[1.6] text-muted;
+  }
+  button, select {
+    @apply cursor-pointer;
+  }
+  button:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+  select {
+    @apply rounded-lg border border-line bg-white px-2.5 py-2 text-[13px];
+  }
+  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+    @apply outline-3 outline-[#41b8a6] outline-offset-3;
+  }
+}
